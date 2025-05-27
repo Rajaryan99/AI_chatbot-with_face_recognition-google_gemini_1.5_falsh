@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Authentication</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .welcome-message {
+            font-size: 24px;
+            color: #2ecc71;
+            margin: 20px 0;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        .welcome-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1><i class="fas fa-robot"></i> AI Assistant</h1>
+            <p>Face Authentication Required</p>
+            <button id="start-auth" class="auth-button">
+                <i class="fas fa-camera"></i> Start Face Authentication
+            </button>
+            <div id="welcome-message" class="welcome-message"></div>
+            <div id="auth-status" class="auth-status"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('start-auth').addEventListener('click', function() {
+            this.disabled = true;
+            document.getElementById('auth-status').textContent = 'Authenticating...';
+
+            fetch('/authenticate', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Show welcome message with animation
+                    const welcomeMsg = document.getElementById('welcome-message');
+                    welcomeMsg.textContent = `Welcome, ${data.name}!`;
+                    welcomeMsg.classList.add('show');
+                    
+                    document.getElementById('auth-status').textContent = 'Authentication successful!';
+                    
+                    // Redirect after delay
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    document.getElementById('auth-status').textContent = 'Authentication failed. Please try again.';
+                    this.disabled = false;
+                }
+            })
+            .catch(error => {
+                document.getElementById('auth-status').textContent = 'Error occurred. Please try again.';
+                this.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html> 

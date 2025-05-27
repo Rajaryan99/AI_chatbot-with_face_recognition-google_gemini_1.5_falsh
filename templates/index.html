@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/default.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-robot"></i> AI Assistant</h2>
+            </div>
+            <div class="conversation-list">
+                <div class="conversation-item active">
+                    <i class="fas fa-comment"></i> New Chat
+                </div>
+                <!-- Previous conversations will be added here -->
+            </div>
+            <div class="sidebar-footer">
+                <button class="settings-button">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h1><i class="fas fa-robot"></i> AI Virtual Assistant</h1>
+                    <div class="header-actions">
+                        <button class="header-button" title="Clear Chat">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="header-button" title="Export Chat">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="header-button" title="Theme">
+                            <i class="fas fa-paint-brush"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="suggestions">
+                    <div class="suggestion-chip">Help me with coding</div>
+                    <div class="suggestion-chip">Write a story</div>
+                    <div class="suggestion-chip">Explain a concept</div>
+                    <div class="suggestion-chip">Translate text</div>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message assistant">
+                        <div class="message-content">
+                            Hello! I'm your AI assistant. How can I help you today?
+                            <div class="message-actions">
+                                <button class="action-button" title="Copy">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="action-button" title="Read Aloud">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <button class="input-button" title="Upload File">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <textarea 
+                        id="user-input" 
+                        placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)"
+                        rows="1"
+                    ></textarea>
+                    <button class="input-button" title="Voice Input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="send-button">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html> 

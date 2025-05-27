@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1><i class="fas fa-robot"></i> Register New User</h1>
+            <div class="register-form">
+                <input type="text" id="username" placeholder="Enter your name" class="input-field">
+                <div class="camera-container">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <canvas id="canvasElement" style="display: none;"></canvas>
+                    <div class="camera-overlay">
+                        <div class="face-guide"></div>
+                        <div class="instruction-text">Position your face in the box</div>
+                    </div>
+                </div>
+                <button id="start-register" class="auth-button">
+                    <i class="fas fa-camera"></i> Capture Face
+                </button>
+            </div>
+            <div id="register-message" class="welcome-message"></div>
+            <div id="register-status" class="auth-status"></div>
+            <a href="{{ url_for('login') }}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Login
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('videoElement');
+        const canvas = document.getElementById('canvasElement');
+        const startButton = document.getElementById('start-register');
+        let stream = null;
+
+        // Start webcam
+        async function startWebcam() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: 640,
+                        height: 480,
+                        facingMode: 'user'
+                    } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error('Error accessing webcam:', err);
+                document.getElementById('register-status').textContent = 'Error accessing webcam';
+            }
+        }
+
+        startWebcam();
+
+        startButton.addEventListener('click', function() {
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                document.getElementById('register-status').textContent = 'Please enter your name';
+                return;
+            }
+
+            // Capture frame from video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            // Convert canvas to blob
+            canvas.toBlob(function(blob) {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('image', blob, 'face.jpg');
+
+                // Send to server
+                fetch('/register_face', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const registerMsg = document.getElementById('register-message');
+                        registerMsg.textContent = data.message;
+                        registerMsg.classList.add('show');
+                        
+                        // Stop webcam
+                        if (stream) {
+                            stream.getTracks().forEach(track => track.stop());
+                        }
+                        
+                        setTimeout(() => {
+                            window.location.href = '/login';
+                        }, 2000);
+                    } else {
+                        document.getElementById('register-status').textContent = data.message;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('register-status').textContent = 'Error occurred. Please try again.';
+                });
+            }, 'image/jpeg', 0.9);
+        });
+    </script>
+</body>
+</html> 
